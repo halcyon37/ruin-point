@@ -443,9 +443,9 @@ const TXT = obj => (obj && (obj[LANG] || obj.zh)) || '';
    ===================================================================== */
 
 window.__DEV_INST = null;  // __DEV_INST_SLOT__
-const DATA_URL = 'particles.bin';
+const DATA_URL = 'https://ruin-point-1511655668.cos.ap-guangzhou.myqcloud.com/oss_site/particles.bin';
 const BLOCK_URL = 'block.bin';
-const CITY_URL = 'city.bin';
+const CITY_URL = 'https://ruin-point-1511655668.cos.ap-guangzhou.myqcloud.com/oss_site/city.bin';
 let BLOCK = null;
 
 const CFG = {
@@ -4355,7 +4355,7 @@ function openPopup(fig){
 
 /* ---------------------------------------------------------------- 3DGS 实采件：24 套点阵场景 */
 /* 一个打包文件：'SPL1' | uint32 n | uint32 off[n] | 每块(uint32 n + float32 xyz + uint8 rgb) */
-const SPLAT_URL = 'splats.bin';
+const SPLAT_URL = 'https://ruin-point-1511655668.cos.ap-guangzhou.myqcloud.com/oss_site/splats.bin';
 const SPLATS = { geo: [], ready: false, count: 0 };
 const SPLAT_SCENE = new THREE.Scene();
 let SPLAT_WORLD = null;
@@ -5240,7 +5240,7 @@ function paintToBlob(kind){
       if (!b64) { resolve(null); return; }
       let bytes;
       if (b64.indexOf('__PW') === 0) {
-        const pr = await fetch('paint/' + kind + '.pw');
+        const pr = await fetch('https://ruin-point-1511655668.cos.ap-guangzhou.myqcloud.com/oss_site/paint/' + kind + '.pw');
         if (!pr.ok) { console.warn('[paintToBlob] missing paint/' + kind + '.pw'); resolve(null); return; }
         bytes = new Uint8Array(await pr.arrayBuffer());
       } else {
@@ -5293,7 +5293,7 @@ function pgFrame(){
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     f.srcdoc = new TextDecoder('utf-8').decode(bytes);
-  } catch (e) { f.src = 'paint/gather.html'; }
+  } catch (e) { f.src = 'https://ruin-point-1511655668.cos.ap-guangzhou.myqcloud.com/oss_site/paint/gather.html'; }
   f.setAttribute('allow', 'fullscreen');
   f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:340;background:#050506;display:none';
   document.body.appendChild(f);
@@ -5312,7 +5312,7 @@ function pgFrame(){
   /* 内联引擎若因跨域被 CDN 拦住，退回同目录副本（同一份引擎，别处不引用） */
   setTimeout(function(){
     if (!PGF.ready){
-      try { f.removeAttribute('srcdoc'); f.src = 'paint/gather.html'; } catch (e) {}
+      try { f.removeAttribute('srcdoc'); f.src = 'https://ruin-point-1511655668.cos.ap-guangzhou.myqcloud.com/oss_site/paint/gather.html'; } catch (e) {}
     }
   }, 7000);
   return f;
