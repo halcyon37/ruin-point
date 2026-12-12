@@ -4367,6 +4367,26 @@ const SPLAT_SCALE = 3.2;
 /* ===== 3DGS → 点阵：直接在本页铺开模型的点云场景（不跳转、不开新标签） ===== */
 const MODEL_DIR = 'models/';
 
+/* ---- 场景页预取：打开档案卡片时先把 modelN.html 下好，点「接入场景」只等解码 ---- */
+const SPLAT_PREFETCH = new Map();      /* tag -> Promise<string|null> */
+const SPLAT_PREFETCH_ORDER = [];
+function prefetchSplat(tag){
+  if (SPLAT_PREFETCH.has(tag)) return SPLAT_PREFETCH.get(tag);
+  const file = MODEL_DIR + 'model' + tag + '.html';
+  const p = fetch(file, { cache: 'force-cache' }).then(function (r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.text();
+  }).catch(function (){ return null; });
+  SPLAT_PREFETCH.set(tag, p);
+  SPLAT_PREFETCH_ORDER.push(tag);
+  /* 最多留 3 个，别把内存吃满 */
+  while (SPLAT_PREFETCH_ORDER.length > 3){
+    const old = SPLAT_PREFETCH_ORDER.shift();
+    if (old !== tag) SPLAT_PREFETCH.delete(old);
+  }
+  return p;
+}
+
 function dissolveSplat(){
   const o = document.getElementById('__splat_stage');
   if (!o) return;
@@ -4411,9 +4431,10 @@ async function openRealSplat(tag){
      这样托管平台给这个文件加的响应头不会作用到 iframe 文档上。 */
   let blobUrl = '';
   try {
-    const r = await fetch(file, { cache: 'force-cache' });
-    const txt = await r.text();
-    blobUrl = URL.createObjectURL(new Blob([txt], { type: 'text/html' }));
+    const txt = await prefetchSplat(tag);
+    blobUrl = txt
+      ? URL.createObjectURL(new Blob([txt], { type: 'text/html' }))
+      : file;
   } catch (e) {
     blobUrl = file;
   }
@@ -4834,6 +4855,7 @@ function openArchiveCard(i){
     body.appendChild(info);
   }
   if (a && hasModel && !locked){
+    prefetchSplat(i + 1);          /* 卡片一开就下，点按钮时通常已经好了 */
     const body = POPUP.el.querySelector('#fpbody');
     const btn = document.createElement('button');
     btn.textContent = (LANG === 'en' ? 'ENTER SCENE  →' : '接入场景  →');
